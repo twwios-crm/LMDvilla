@@ -73,6 +73,12 @@ export default function Hotel({ h }) {
   const loc = placeLine(area, city) || address || 'Location on request';
   const notice = Array.isArray(h.notices) ? cleanText(h.notices.filter(Boolean).join(' ')) : cleanText(h.notices);
   const facilities = (h.facilities || []).map(cleanText).filter(Boolean);
+  const [guestReviews, setGuestReviews] = useState(null), [reviewError, setReviewError] = useState(false), [reviewRetry, setReviewRetry] = useState(0);
+  useEffect(() => {
+    let active = true; setGuestReviews(null); setReviewError(false);
+    api.reviews(h.hotelId).then(r => { if (!Array.isArray(r?.items)) throw new Error('Invalid reviews'); if (active) setGuestReviews(r.items); }).catch(() => { if (active) setReviewError(true); });
+    return () => { active = false; };
+  }, [h.hotelId, reviewRetry]);
   const reviewCount = Number(h.reviewCount) || 0;
   const rated = h.rating != null && Number(h.rating) > 0;
   const navItems = [['rooms', 'Rooms'], ['about', 'About'], ...(facilities.length ? [['amenities', 'Amenities']] : []), ['location', 'Location'], ['reviews', 'Reviews'], ['policies', 'Policies'], ...(h.faqs?.length ? [['faq', 'FAQ']] : [])];
@@ -99,7 +105,7 @@ export default function Hotel({ h }) {
         <div className="meta">{[cleanText(h.type), h.stars ? `${h.stars} star` : ''].filter(Boolean).join(' · ')}</div>
         <h1 style={{ margin: '4px 0 0', fontSize: 24, lineHeight: '30px', fontWeight: 800, letterSpacing: '-0.02em' }}>{h.name}</h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: '#000', marginTop: 6, flexWrap: 'wrap' }}><Icon name="pin" size={15} color="#000" />{loc}{h.distanceKm != null ? ` · ${km(h.distanceKm)} from you` : ''}{h.lat != null && h.lng != null ? <>{' · '}<a href="#location" style={{ fontWeight: 700, color: '#000' }}>Map</a></> : null}</div>
-        {h.rating && <a href="#reviews" style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}><span style={{ background: '#3B4048', color: '#fff', borderRadius: 10, padding: '6px 10px', fontSize: 16, fontWeight: 700 }}>{h.rating}</span><span><span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{h.ratingLabel || 'Very good'}</span><span className="meta">{h.reviewCount} verified reviews{h.positivePercent ? ` · ${h.positivePercent}% positive in the last 3 months` : ''}</span></span></a>}
+        {h.rating && <a href="#reviews" style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}><span style={{ background: '#3B4048', color: '#fff', borderRadius: 10, padding: '6px 10px', fontSize: 16, fontWeight: 700 }}>{h.rating}</span><span><span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{h.ratingLabel || 'Guest rating'}</span><span className="meta">{h.reviewCount} reviews{h.positivePercent ? ` · ${h.positivePercent}% positive in the last 3 months` : ''}</span></span></a>}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 14 }}>{(h.tags || []).map(t => <span key={t} className="chip" style={{ fontSize: 12 }}>{t}</span>)}<span className="chip" style={{ fontSize: 12 }}><Icon name="shield" size={14} />Check-in guaranteed</span><ImpactTag /></div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 1, background: '#e4e7ec', borderRadius: 14, overflow: 'hidden', marginTop: 14 }}>
           <Link href="/calendar" style={{ background: '#F5F5F5', padding: '10px 12px' }}><div className="meta">Check-in</div><div style={{ fontSize: 14, fontWeight: 700 }}>{s.dates.checkin === todayIso() ? 'Today' : fmtDate(s.dates.checkin, s.lang)}, from {h.checkIn}</div></Link>
@@ -157,10 +163,11 @@ export default function Hotel({ h }) {
 
       <section className="block" id="reviews">
         <h2 className="h2" style={{ marginBottom: 10 }}>Ratings and reviews</h2>
-        {rated ? <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}><div style={{ textAlign: 'center', flex: '0 0 auto' }}><div style={{ fontSize: 34, fontWeight: 800, lineHeight: '38px' }}>{h.rating}</div><b style={{ fontSize: 13 }}>{h.ratingLabel || 'Very good'}</b>{reviewCount > 0 && <div className="meta">{reviewCount} review{reviewCount === 1 ? '' : 's'}</div>}</div>
+        {rated ? <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}><div style={{ textAlign: 'center', flex: '0 0 auto' }}><div style={{ fontSize: 34, fontWeight: 800, lineHeight: '38px' }}>{h.rating}</div><b style={{ fontSize: 13 }}>{h.ratingLabel || 'Guest rating'}</b>{reviewCount > 0 && <div className="meta">{reviewCount} review{reviewCount === 1 ? '' : 's'}</div>}</div>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 7 }}>{Object.entries(sc).map(([k, v]) => <div key={k}><div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}><span>{k}</span><b>{v}</b></div><div style={{ height: 6, borderRadius: 6, background: '#ECECEC', overflow: 'hidden', marginTop: 3 }}><i style={{ display: 'block', height: '100%', width: `${v * 10}%`, background: '#3B4048' }} /></div></div>)}</div></div>
-          : <div className="meta" style={{ fontSize: 14, lineHeight: '20px' }}>No guest reviews for this stay yet. Ratings appear once guests have reviewed it.</div>}
-        {reviewCount > 0 && <Link href={`/hotel/${h.hotelId}/reviews`} className="btn ghost" style={{ width: '100%', marginTop: 14 }}>Read all {reviewCount} review{reviewCount === 1 ? '' : 's'}</Link>}
+          : <div className="meta" style={{ fontSize: 14, lineHeight: '20px' }}>No overall guest rating available.</div>}
+        {reviewError ? <div role="alert" className="meta">Reviews could not be loaded. <button className="btn sm ghost" onClick={() => setReviewRetry(v => v + 1)}>Retry</button></div> : guestReviews === null ? <div className="skeleton" role="status" aria-label="Loading reviews" style={{ height: 100, marginTop: 12, borderRadius: 12 }} /> : !guestReviews.length ? <p className="meta">No individual guest reviews available.</p> : guestReviews.slice(0, 3).map((r, i) => <div key={i} style={{ borderTop: '1px solid #ECECEC', padding: '12px 0', overflowWrap: 'anywhere' }}><b>{r.name || 'Guest'}</b>{r.score != null && <span className="meta"> · {r.score}/10</span>}{r.date && <div className="meta">{r.date}</div>}{r.headline && <p><b>{r.headline}</b></p>}{(r.pros || r.text) && <p>{r.pros || r.text}</p>}{r.cons && <p>Could be better: {r.cons}</p>}</div>)}
+        {(reviewCount > 0 || guestReviews?.length > 0) && <Link href={`/hotel/${h.hotelId}/reviews`} className="btn ghost" style={{ width: '100%', marginTop: 14 }}>Read all available reviews</Link>}
       </section>
 
       <section className="block" id="policies">

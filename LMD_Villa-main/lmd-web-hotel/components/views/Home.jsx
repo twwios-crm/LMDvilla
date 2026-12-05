@@ -247,6 +247,7 @@ export default function Home() {
   const gaRef = useRef(null);
   useWalkRail(gaRef);
   const revRef = useRef(null);
+  const [reviewStatus, setReviewStatus] = useState("loading"), [reviewRetry, setReviewRetry] = useState(0);
   useWalkRail(revRef);  // guest review cards walk themselves on phones
   // Plans strip: when it overflows (phones), walk it one item at a time; a hand swipe or hover takes over.
   const planRef = useRef(null);
@@ -294,43 +295,19 @@ export default function Home() {
     if (!ready) return;
     api.getaways().then(setGa).catch(() => setGa([]));
     api.destinations().then(setDs).catch(() => setDs([]));
-    api.guestReviews().then(r => r?.length && setGr(r)).catch(() => { });
-  }, [ready, s.currency, s.point?.lat, s.point?.lng, s.dates.checkin, s.dates.checkout, JSON.stringify(s.rooms)]);
-  // Reviews rail (phones): top it up to ~10 cards with recent reviews of nearby stays.
-  const topped = useRef(false);
-  useEffect(() => {
-    if (desk || topped.current) return;
-    const list = near.items || [];
-    if (!list.length || gr.length >= 10) return;
-    topped.current = true;
-    let live = true;
-    (async () => {
-      const extra = [];
-      for (const h of list) {
-        if (extra.length >= 10 || !h.hotelId || gr.some(x => x.hotelId === h.hotelId)) continue;
-        try {
-          const rr = await api.reviews(h.hotelId);
-          for (const x of (rr?.items || [])) {
-            const text = x.pros || x.headline;
-            if (text) extra.push({ text, name: x.name, score: x.score, hotelId: h.hotelId, hotelName: h.name, city: h.city });
-          }
-        } catch { }
-      }
-      if (!live || !extra.length) return;
-      setGr(prev => {
-        const seen = new Set(prev.map(x => x.text));
-        const next = [...prev];
-        for (const x of extra) { if (next.length >= 10) break; if (seen.has(x.text)) continue; seen.add(x.text); next.push(x); }
-        return next.length > prev.length ? next : prev;
-      });
-    })();
-    return () => { live = false; };
-  }, [desk, near.items, gr]);
 
-  const revs = (gr || []).slice(0, desk ? 3 : 10);
-  const scored = (gr || []).filter(r => r.score != null);
-  const avgScore = scored.length ? (scored.reduce((a, r) => a + Number(r.score || 0), 0) / scored.length).toFixed(1) : null;
-  const reviewTotal = (near.items || []).reduce((a, h) => a + (h.reviewCount || 0), 0);
+  }, [ready, s.currency, s.point?.lat, s.point?.lng, s.dates.checkin, s.dates.checkout, JSON.stringify(s.rooms)]);
+  useEffect(() => {
+    if (!ready) return;
+    let active = true;
+    setGr([]); setReviewStatus('loading');
+    api.guestReviews().then(r => {
+      if (!Array.isArray(r)) throw new Error('Invalid review response');
+      if (active) { setGr(r.filter(x => typeof x?.text === 'string' && x.text.trim())); setReviewStatus('ready'); }
+    }).catch(() => { if (active) setReviewStatus('error'); });
+    return () => { active = false; };
+  }, [ready, s.point?.lat, s.point?.lng, reviewRetry]);
+  const revs = gr.slice(0, desk ? 3 : 10);
   const city = where?.city || 'your city';
 
   return (
@@ -404,13 +381,15 @@ export default function Home() {
       {/* Only real guest reviews (from the API or the nearby hotels). Hidden until there are some, no sample reviews. */}
       <section className="sec" style={revs.length ? undefined : { display: 'none' }}>
         <div className="hd">
-          <div><h2 className="h2">What guests say</h2><div className="sub">Verified guest reviews</div></div>
-          {avgScore && <span className="revscore"><Star size={14} />{avgScore}/10{reviewTotal ? ` · ${reviewTotal}` : ''}</span>}
+          <div><h2 className="h2">What guests say</h2><div className="sub">Guest reviews from available sources</div></div>
         </div>
+        {reviewStatus === 'loading' && <div className="skeleton" role="status" aria-label="Loading guest reviews" style={{ height: 120, borderRadius: 16 }} />}
+        {reviewStatus === 'error' && <div role="alert" className="meta">Reviews could not be loaded. <button className="btn sm ghost" onClick={() => setReviewRetry(v => v + 1)}>Retry</button></div>}
+        {reviewStatus === 'ready' && !revs.length && <div className="meta">No guest reviews available right now.</div>}
         <div className="rail" ref={revRef}>
           {revs.map((r, i) => (
             <div key={i} className="revcard">
-              <div className="revstars">{[...Array(5)].map((_, j) => <Star key={j} size={15} />)}</div>
+              <div className="revstars">{r.score != null && <><Star size={15} /> {r.score}/10</>}</div>
               <p>{r.text}</p>
               <div className="revmeta">
                 <span className="revav">{(r.name || 'G').charAt(0)}</span>
@@ -418,11 +397,7 @@ export default function Home() {
               </div>
             </div>
           ))}
-          {reviewTotal > 0 && <Link href="/search?sort=rating" className="revall">
-            <b>{reviewTotal}</b>
-            <span>See all reviews</span>
-            <span className="arrow" aria-hidden="true">→</span>
-          </Link>}
+
         </div>
       </section>
 
