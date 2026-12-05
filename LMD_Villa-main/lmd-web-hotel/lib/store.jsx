@@ -72,12 +72,18 @@ export function StoreProvider({ children, initialDate }) {
       ready: true
     };
 
+    // Dates saved on an earlier visit can be in the past: start again from today (guest's own date, not the server's)
+    const now = new Date();
+    const today = iso(now);
+    const tomorrow = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+
     if (
       !next.dates?.checkin ||
       !next.dates?.checkout ||
-      next.dates.checkout <= next.dates.checkin
+      next.dates.checkout <= next.dates.checkin ||
+      next.dates.checkin < today
     ) {
-      next.dates = d.dates;
+      next.dates = { checkin: today, checkout: tomorrow };
     }
 
     setState(next);

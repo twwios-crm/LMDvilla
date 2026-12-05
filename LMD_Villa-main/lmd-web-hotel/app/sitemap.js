@@ -2,8 +2,9 @@
 // SEO URLs come from GET /api/seo/sitemap (every city, need, time, area and "hotels near" page); hotels from GET /api/sitemap/hotels.
 import { serverGet } from '@/lib/server';
 import { STAY_SLUGS } from '@/lib/stays';
+import { CONFIG } from '@/lib/config';
 const SIZE = 40000;
-const site = () => process.env.NEXT_PUBLIC_SITE_URL || 'https://lastminutessdeal.com';
+const site = () => CONFIG.SITE_URL;
 const NEAR = ['station', 'airport', 'metro', 'hospital', 'landmark', 'couple-friendly', 'pet-friendly', 'pool', 'hourly', '5-star', 'family', 'villas', 'best-price'];
 const MAIN = ['', ...STAY_SLUGS.map(n => `/stays/${n}`), '/near', '/search', '/getaways', '/destinations', '/mission', '/about', '/help', '/contact', '/partner', '/guide', '/policy/terms', '/policy/privacy', '/policy/cancellation', ...NEAR.map(n => `/near/${n}`), '/community', ...['short', 'next', 'long', 'couple', 'solo', 'family', 'spiritual'].map(k => `/idea/${k}`)];
 async function all() {

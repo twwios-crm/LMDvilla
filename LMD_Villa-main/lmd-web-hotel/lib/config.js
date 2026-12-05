@@ -1,7 +1,8 @@
 export const CONFIG = {
   DEMO: process.env.NEXT_PUBLIC_DEMO === 'true',
   API_BASE: '/api', // proxied to BACKEND_URL/lmd/api/v1/app by next.config.js
-  SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || 'https://lastminutessdeal.com',
+  // Real address only. A placeholder left in env (like https://your-project.vercel.app) must never reach the sitemap or Google tags.
+  SITE_URL: (/^https:\/\/www\.lastminutessdeal\.com/.test(process.env.NEXT_PUBLIC_SITE_URL || '') ? process.env.NEXT_PUBLIC_SITE_URL : 'https://www.lastminutessdeal.com').replace(/\/$/, ''),
   BRAND: 'Last Minutes Deal',
   COMPANY: 'TWWIOS Technologies Pvt. Ltd.',
   SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'info@twwios.com',
