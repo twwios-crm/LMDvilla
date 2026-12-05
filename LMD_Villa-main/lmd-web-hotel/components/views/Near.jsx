@@ -33,10 +33,11 @@ export default function Near({ need }) {
     <>
       <header className="top"><Link className="back" href="/" aria-label="Back"><Icon name="back" size={18} sw={2} /></Link><span><h1 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>{title}</h1><span className="meta">{narrowed ? `${list.items.length}${list.meta.next != null && list.items.length >= 20 ? '+' : ''} matching stay${list.items.length === 1 ? '' : 's'}` : list.meta.total != null ? `${list.meta.total} live stays` : 'Finding stays around you…'}</span></span></header>
       <div style={{ padding: '10px 12px 0' }}><SearchBox compact /></div>
-      <section style={{ margin: '14px 16px 0', background: 'var(--hero)', borderRadius: 20, padding: 14, display: 'flex', gap: 12, alignItems: 'center', borderBottom: '1px solid #E7E7E7' }}>
-        <span style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--btn)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' }}><Icon name="loc" size={20} color="#fff" /></span>
-        <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14 }}>{where ? `Showing stays near ${[where.area, where.city].filter(Boolean).join(', ') || 'you'}` : 'Finding your location…'}</b><div className="meta">Using your location{where?.country ? ` · ${where.country}` : ''}</div></div>
-        <button onClick={() => locate(true)} style={{ fontSize: 12, fontWeight: 800, background: '#fff', border: '1px solid #E7E7E7', borderRadius: 10, padding: '6px 10px' }}>Refresh</button>
+      {/* Red location box: white text (dark text was hard to read on red) */}
+        <section style={{ margin: '14px 16px 0', background: 'var(--hero)', borderRadius: 20, padding: 14, display: 'flex', gap: 12, alignItems: 'center', borderBottom: '1px solid #E7E7E7' }}>
+        <span style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(255,255,255,.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' }}><Icon name="loc" size={20} color="#fff" /></span>
+        <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14, color: '#fff' }}>{where ? `Showing stays near ${[where.area, where.city].filter(Boolean).join(', ') || 'you'}` : 'Finding your location…'}</b><div className="meta" style={{ color: 'rgba(255,255,255,.85)' }}>Using your location{where?.country ? ` · ${where.country}` : ''}</div></div>
+        <button onClick={() => locate(true)} style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink)', background: '#fff', border: '1px solid #E7E7E7', borderRadius: 10, padding: '6px 10px', flex: '0 0 auto', whiteSpace: 'nowrap' }}>Refresh</button>
       </section>
       <section style={{ margin: '14px 16px 0' }}>
         <button className="btn sm ghost" onClick={() => setShowMap(v => !v)}>{showMap ? "List" : "Map"}</button>

@@ -100,10 +100,11 @@ export default function Discover({ card: cardId }) {
       </header>
 
       {!dest && <>
+        {/* Red location box: white text (dark text was hard to read on red) */}
         <section style={{ margin: '14px 16px 0', background: 'var(--hero)', borderRadius: 20, padding: 14, display: 'flex', gap: 12, alignItems: 'center' }}>
-          <span style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--btn)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' }}><Icon name="loc" size={20} color="#fff" /></span>
-          <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14 }}>{origin ? `Places for “${title}” near ${urlLat ? 'your chosen place' : [where?.area, where?.city].filter(Boolean).join(', ') || 'you'}` : 'Finding your location…'}</b><div className="meta">Pick a place to see live stays for your dates</div></div>
-          {!urlLat && <button onClick={() => locate(true)} style={{ fontSize: 12, fontWeight: 800, background: '#fff', border: '1px solid #E7E7E7', borderRadius: 10, padding: '6px 10px' }}>Refresh</button>}
+          <span style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(255,255,255,.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' }}><Icon name="loc" size={20} color="#fff" /></span>
+          <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14, color: '#fff' }}>{origin ? `Places for “${title}” near ${urlLat ? 'your chosen place' : [where?.area, where?.city].filter(Boolean).join(', ') || 'you'}` : 'Finding your location…'}</b><div className="meta" style={{ color: 'rgba(255,255,255,.85)' }}>Pick a place to see live stays for your dates</div></div>
+          {!urlLat && <button onClick={() => locate(true)} style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink)', background: '#fff', border: '1px solid #E7E7E7', borderRadius: 10, padding: '6px 10px', flex: '0 0 auto', whiteSpace: 'nowrap' }}>Refresh</button>}
         </section>
         <section style={{ margin: '18px 16px 0' }}>
           <h2 className="h2" style={{ marginBottom: 10 }}>Suggested destinations</h2>
