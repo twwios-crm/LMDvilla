@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function NotFound() { return <div style={{ textAlign: 'center', padding: '80px 24px' }}><h1 style={{ fontSize: 22 }}>Page not found</h1><p className="meta" style={{ fontSize: 14 }}>The page may have moved. Find live last minute deals instead.</p><Link className="btn" href="/" style={{ width: 'fit-content', margin: '16px auto 0' }}>Go to home</Link></div>; }
