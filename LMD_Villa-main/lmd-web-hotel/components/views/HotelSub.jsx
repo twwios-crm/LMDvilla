@@ -110,24 +110,28 @@ const TYPES = ['All', 'Couple', 'Family', 'Solo', 'Business', 'Group'];
 export function Reviews({ h }) {
   const [type, setType] = useState('All'), [sort, setSort] = useState('recent');
   const [data, setData] = useState(null);
-  useEffect(() => { api.reviews(h.hotelId, { type: type === 'All' ? '' : type, sort }).then(setData); }, [h.hotelId, type, sort]);
+  const [error, setError] = useState(false), [retry, setRetry] = useState(0), [limit, setLimit] = useState(10);
+  useEffect(() => { let active = true; setData(null); setError(false); setLimit(10); api.reviews(h.hotelId).then(r => { if (!Array.isArray(r?.items)) throw new Error('Invalid reviews'); if (active) setData(r); }).catch(() => { if (active) setError(true); }); return () => { active = false; }; }, [h.hotelId, retry]);
+  useEffect(() => setLimit(10), [type, sort]);
   const sc = data?.scores || h.scores || {};
-  const items = (data?.items || []).filter(r => type === 'All' || r.type === type);
+  const items = (data?.items || []).filter(r => type === 'All' || r.type === type).sort((a,b) => sort === 'recent' ? (Date.parse(b.date)||0)-(Date.parse(a.date)||0) : (a.score == null ? 1 : b.score == null ? -1 : sort === 'high' ? Number(b.score)-Number(a.score) : Number(a.score)-Number(b.score)));
   const reviewCount = Number(h.reviewCount) || 0;
   const rated = h.rating != null && Number(h.rating) > 0;
   return (
     <>
       <Topbar title="Guest reviews" sub={h.name} back={`/hotel/${h.hotelId}`} />
-      <section style={{ padding: 16, display: 'flex', gap: 16, alignItems: 'center' }}><div style={{ textAlign: 'center' }}>{rated ? <><div style={{ fontSize: 38, fontWeight: 900, lineHeight: '40px' }}>{h.rating}</div><b style={{ fontSize: 13 }}>{h.ratingLabel || 'Very good'}</b>{reviewCount > 0 && <div className="meta">{reviewCount} review{reviewCount === 1 ? '' : 's'}</div>}</> : <b style={{ fontSize: 14 }}>Not rated yet</b>}</div>
+      <section style={{ padding: 16, display: 'flex', gap: 16, alignItems: 'center' }}><div style={{ textAlign: 'center' }}>{rated ? <><div style={{ fontSize: 38, fontWeight: 900, lineHeight: '40px' }}>{h.rating}</div><b style={{ fontSize: 13 }}>{h.ratingLabel || 'Guest rating'}</b>{reviewCount > 0 && <div className="meta">{reviewCount} review{reviewCount === 1 ? '' : 's'}</div>}</> : <b style={{ fontSize: 14 }}>Not rated yet</b>}</div>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 7 }}>{Object.entries(sc).map(([k, v]) => <div key={k}><div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}><span>{k}</span><b>{v}</b></div><div style={{ height: 6, borderRadius: 6, background: '#ECECEC', overflow: 'hidden', marginTop: 3 }}><i style={{ display: 'block', height: '100%', width: `${v * 10}%`, background: '#3B4048' }} /></div></div>)}</div></section>
       <div className="chips" style={{ padding: '0 16px 8px' }}>{TYPES.map(t => <Chip key={t} on={type === t} onClick={() => setType(t)}>{t === 'All' && reviewCount > 0 ? `All ${reviewCount}` : t}</Chip>)}</div>
       <div className="chips" style={{ padding: '0 16px 6px' }}>{[['recent', 'Most recent'], ['high', 'Highest score'], ['low', 'Lowest score']].map(([k, l]) => <Chip key={k} on={sort === k} onClick={() => setSort(k)} style={{ padding: '5px 10px', fontSize: 12 }}>{l}</Chip>)}</div>
       <section style={{ padding: '0 16px 24px' }}>
-        {!data && <div className="skeleton" style={{ height: 200, borderRadius: 16 }} />}
+        {error && <div role="alert">Reviews could not be loaded. <button className="btn sm ghost" onClick={() => setRetry(v => v + 1)}>Retry</button></div>}
+        {!data && !error && <div className="skeleton" style={{ height: 200, borderRadius: 16 }} />}
         {data && !items.length && <Empty title="No reviews of this type yet" body="Try All." />}
-        {items.map((r, i) => <div key={i} style={{ borderTop: '1px solid #ECECEC', padding: '14px 0' }}>
+        {items.slice(0, limit).map((r, i) => <div key={i} style={{ borderTop: '1px solid #ECECEC', padding: '14px 0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ display: 'flex', gap: 10, alignItems: 'center' }}><span style={{ width: 36, height: 36, borderRadius: '50%', background: '#F5F5F5', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>{r.name?.[0]}</span><span><b style={{ fontSize: 14 }}>{r.name}</b><span className="meta" style={{ display: 'block' }}>{r.type} · {r.country} · {r.date}</span></span></span><span style={{ background: '#3B4048', color: '#fff', borderRadius: 8, padding: '2px 8px', fontSize: 12, fontWeight: 800 }}>{r.score}</span></div>
-          <p style={{ margin: '8px 0 0', fontSize: 13, lineHeight: '19px' }}>{r.pros && <><b>Liked:</b> {r.pros}<br /></>}{r.cons && <><b>Could be better:</b> {r.cons}</>}{r.text}</p></div>)}
+          <p style={{ margin: '8px 0 0', fontSize: 13, lineHeight: '19px' }}>{r.headline && <><b>{r.headline}</b><br /></>}{r.pros && <><b>Liked:</b> {r.pros}<br /></>}{r.cons && <><b>Could be better:</b> {r.cons}</>}{r.text}</p></div>)}
+        {items.length > limit && <button className="btn ghost" onClick={() => setLimit(v => v + 10)}>Load more reviews</button>}
       </section>
     </>
   );
