@@ -6,12 +6,12 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CONFIG } from '@/lib/config';
-import { DISCOVERY_GROUPS, normaliseGroups, cardHref } from '@/lib/discovery';
+import { HOME_GROUPS, normaliseGroups, cardHref } from '@/lib/discovery';
 
 const TINTS = ['#FDECEE', '#EAF5EE', '#EEF1FB', '#FFF4E3', '#F4EEFB', '#F4F5F9'];
 
 export default function DiscoveryRows({ city = 'you' }) {
-  const [groups, setGroups] = useState(DISCOVERY_GROUPS);
+  const [groups, setGroups] = useState(HOME_GROUPS);
 
   useEffect(() => {
     if (CONFIG.DEMO) return;

@@ -10,17 +10,22 @@ const GROUPS = [
   ['lets-go', "Let's Go!", ['Nature', 'Adventure', 'Romantic', 'Luxury', 'Peace', 'Surprise Me']]
 ];
 
+// These groups stay available on their discovery pages but are hidden from the home page.
+const HIDDEN_HOME_GROUPS = new Set(['trip-ideas', 'chase-the-moment', 'escape-the-everyday']);
+
 // Same rule as slug() in backend/discoveryRoutes.mjs, so card ids match the back end.
 export const cardSlug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
 
 export const DISCOVERY_GROUPS = GROUPS.map(([id, title, cards]) => ({ id, title, cards: cards.map(t => ({ id: cardSlug(t), title: t, image: null })) }));
 
+export const HOME_GROUPS = DISCOVERY_GROUPS.filter(g => !HIDDEN_HOME_GROUPS.has(g.id));
+
 // Back end answer -> the same shape. Cards may come as objects or plain titles; the destination-details
-// group ("explore") is not a home row.
+// group ("explore") is not a home row, and neither are the hidden groups.
 export function normaliseGroups(items) {
   if (!Array.isArray(items)) return [];
   return items
-    .filter(g => g && g.id && g.id !== 'explore' && Array.isArray(g.cards))
+    .filter(g => g && g.id && g.id !== 'explore' && !HIDDEN_HOME_GROUPS.has(g.id) && Array.isArray(g.cards))
     .map(g => ({ id: g.id, title: g.title || g.id, cards: g.cards.map(c => (typeof c === 'string' ? { id: cardSlug(c), title: c, image: null } : { id: c.id || cardSlug(c.title || ''), title: c.title || c.id, image: c.image || null })).filter(c => c.id && c.title) }))
     .filter(g => g.cards.length);
 }
