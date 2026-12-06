@@ -25,7 +25,7 @@ export default function Near({ need }) {
   const list = useInfinite(off => (!ready ? Promise.resolve({ items: [], next: 0 })
     : need ? api.near(need, { offset: off, radiusKm: radius, filters: key }) : api.nearby({ offset: off, radiusKm: radius, filters: key })),
     [ready, need, radius, key, s.currency, s.point?.lat, s.point?.lng, s.dates.checkin, s.dates.checkout, JSON.stringify(s.rooms)]);
-  const title = list.meta.title || (need ? 'Hotels near me' : 'Last minute hotels tonight near me');
+  const title = list.meta.title || (need === 'best-price' ? 'Best hotel deals near me tonight' : need ? 'Hotels near me' : 'Last minute hotels tonight near me');
   const centre = list.meta.place?.lat ? list.meta.place : s.point;
   const toggle = k => setFilters(f => { const n = new Set(f); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
@@ -47,7 +47,7 @@ export default function Near({ need }) {
           {[['free', 'Free cancellation'], ['couple', 'Couple friendly'], ['pah', 'Pay at hotel']].map(([k, l]) => <Chip key={k} on={filters.has(k)} onClick={() => toggle(k)}>{l}</Chip>)}
         </div>
       </section>
-      <section style={{ marginTop: 20 }}><h2 className="h2" style={{ padding: '0 16px', marginBottom: 10 }}>{need ? title : 'Available hotels near me for tonight'}</h2>
+      <section style={{ marginTop: 20 }}><h2 className="h2" style={{ padding: '0 16px', marginBottom: 10 }}>{need === 'best-price' ? 'Cheap rooms near me tonight' : need ? title : 'Available hotels near me for tonight'}</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 16px' }}>
           {list.items.map(h => <RowCard key={h.hotelId} h={h} />)}
           {list.busy && <div className="skeleton" style={{ height: 124, borderRadius: 16 }} />}

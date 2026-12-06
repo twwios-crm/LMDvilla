@@ -96,7 +96,7 @@ export default function Hotel({ h }) {
         <div style={{ position: 'absolute', top: 14, right: 14, display: 'flex', gap: 8 }}><button className="back" style={{ background: 'rgba(255,255,255,.95)' }} aria-label="Share" onClick={share}><Icon name="share" size={17} /></button><div style={{ position: 'relative', width: 38, height: 38 }}><FavButton id={h.hotelId} hero /></div></div>
         <Link href={`/hotel/${h.hotelId}/photos`} style={{ position: 'absolute', bottom: 14, right: 14, background: 'rgba(18,26,47,.78)', color: '#fff', borderRadius: 999, padding: '5px 11px', fontSize: 12, fontWeight: 600 }}>1 / {h.photoCount || h.photos?.length || 1} · View all</Link>
       </div>
-      <div className="d-only"><div className="hgal" style={{ position: 'relative' }}>{[0, 1, 2, 3, 4].map(i => <Link key={i} href={`/hotel/${h.hotelId}/photos`} style={{ display: 'block' }}><Photo url={h.photos?.[i] || (i ? null : h.photo)} h="100%" style={{ borderRadius: 0, height: '100%' }} alt={i ? '' : `${h.name}, ${loc}`} /></Link>)}
+      <div className="d-only"><div className="hgal" style={{ position: 'relative' }}>{[0, 1, 2, 3, 4].map(i => <Link key={i} href={`/hotel/${h.hotelId}/photos`} style={{ display: 'block' }}><Photo url={h.photos?.[i] || (i ? null : h.photo)} h="100%" style={{ borderRadius: 0, height: '100%' }} alt={`${h.name}, ${loc}${i ? ` photo ${i + 1}` : ''}`} /></Link>)}
         <Link href={`/hotel/${h.hotelId}/photos`} style={{ position: 'absolute', bottom: 14, right: 14, background: '#fff', borderRadius: 12, padding: '8px 14px', fontSize: 13, fontWeight: 700, boxShadow: '0 4px 14px rgba(18,26,47,.15)' }}>View all {h.photoCount || h.photos?.length || ''} photos</Link></div></div>
       {photoRail.length > 0 && <div className="rail scroll" style={{ gap: 6, padding: '8px 16px 0' }}>{photoRail.map(p => <Link key={p.name} href={p.href} style={{ flex: '0 0 74px' }}><Photo url={p.thumb} h={52} alt={`${p.name} at ${h.name}`} /><div style={{ fontSize: 11, fontWeight: 600, textAlign: 'center', marginTop: 3 }}>{p.name}</div></Link>)}</div>}
 
@@ -120,7 +120,7 @@ export default function Hotel({ h }) {
       </nav>
 
       <section className="block" id="rooms" style={{ borderTop: 0 }}>
-        <h2 className="h2">Choose your room</h2>
+        <h2 className="h2">Rooms at {h.name}</h2>
         <div className="meta">{rooms ? `${pricedRooms.length} room type${pricedRooms.length === 1 ? '' : 's'} · prices for your dates, all-in` : 'Checking live prices…'}</div>
         <div className="chips" style={{ marginTop: 10, flexWrap: 'wrap' }}>{RATE_FILTERS.map(([k, l]) => <Chip key={k} on={rf === k} onClick={() => setRf(k)}>{l}</Chip>)}</div>
         {!rooms && <div className="skeleton" style={{ height: 260, borderRadius: 16, marginTop: 12 }} />}
@@ -149,12 +149,12 @@ export default function Hotel({ h }) {
       </section>
 
       {facilities.length > 0 && <section className="block" id="amenities">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}><h2 className="h2">Amenities</h2><Link href={`/hotel/${h.hotelId}/amenities`} className="see">See more</Link></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}><h2 className="h2">Amenities at {h.name}</h2><Link href={`/hotel/${h.hotelId}/amenities`} className="see">See more</Link></div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 14 }}>{facilities.slice(0, 10).map(f => <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}><Icon name={FAC_ICON[f] || 'check'} />{f}</div>)}</div>
       </section>}
 
       <section className="block" id="location">
-        <h2 className="h2" style={{ marginBottom: 10 }}>Location</h2>
+        <h2 className="h2" style={{ marginBottom: 10 }}>Location{city ? ` in ${city}` : ""}</h2>
         {h.lat != null && h.lng != null && <Link href={`/hotel/${h.hotelId}/map`}><LiveMap items={[{ ...h, price: null }]} centre={{ lat: h.lat, lng: h.lng }} zoom={15} showCentre={false} /></Link>}
         {address && <div style={{ fontSize: 14, marginTop: 10 }}>{address}</div>}
         <div style={{ marginTop: 8 }}>{(h.nearby || []).map(n => <div key={n.name} className="row"><span style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Icon name={NEAR_ICON[n.type] || 'pin'} size={18} color="#000" />{n.name}</span><span className="meta">{km(n.distanceKm)}</span></div>)}</div>
@@ -179,7 +179,7 @@ export default function Hotel({ h }) {
       {h.faqs?.length > 0 && <section className="block" id="faq"><h2 className="h2" style={{ marginBottom: 4 }}>Questions guests ask</h2>{h.faqs.map((f, i) => <details key={i} open={i === 0} style={{ borderTop: '1px solid #ECECEC', padding: '12px 0' }}><summary style={{ fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>{f.q}</summary><p className="meta" style={{ fontSize: 13, lineHeight: '20px', margin: '8px 0 0' }}>{f.a}</p></details>)}</section>}
 
       <section className="block"><h2 className="h2" style={{ marginBottom: 8 }}>Explore more</h2><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        {city ? <><Link className="chip" href={cityUrl(city)}>Hotels in {city}</Link><Link className="chip" href={cityUrl(city, 'tonight')}>Hotels in {city} tonight</Link><Link className="chip" href={cityUrl(city, 'couple-friendly')}>Couple friendly hotels in {city}</Link></> : <Link className="chip" href="/search">More stays nearby</Link>}<Link className="chip" href="/near/station">Hotels near railway station</Link><Link className="chip" href="/near/couple-friendly">Couple friendly hotels</Link></div></section>
+        {city ? <><Link className="chip" href={cityUrl(city)}>Hotels in {city}</Link><Link className="chip" href={cityUrl(city, 'tonight')}>Last minute hotel deals {city}</Link><Link className="chip" href={cityUrl(city, 'resorts')}>Resorts near {city}</Link><Link className="chip" href={cityUrl(city, 'couple-friendly')}>Couple friendly hotels in {city}</Link></> : <Link className="chip" href="/search">More stays nearby</Link>}<Link className="chip" href="/near/station">Hotels near railway station</Link><Link className="chip" href="/near/couple-friendly">Couple friendly hotels</Link></div></section>
 
       </div>
       <aside className="hside d-only"><div className="card" style={{ padding: 20, boxShadow: '0 12px 30px rgba(18,26,47,.08)' }}>
