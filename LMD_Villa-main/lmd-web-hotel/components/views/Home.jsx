@@ -76,10 +76,11 @@ export function SearchBox({ initial = '', compact = false } = {}) {
     if (!term) { router.push('/search'); return; }
     setBusy(true); setFocused(false);
     try {
-      const results = (await within(api.places(term).catch(() => null), 4000)) || [];
+      const results = await within(api.places(term), 8500);
+      if (!results) { setFocused(true); return; }
       // Exact match first, otherwise the closest place (never search around the guest for a typed city).
       // A place opens its stays; an exact hotel name opens that hotel; a brand/name ("Taj") lists all matching hotels.
-      const exact = results.find(p => p.name?.trim().toLowerCase() === term.toLowerCase());
+      const exact = results.find(p => p.kind !== 'hotel' && p.name?.trim().toLowerCase() === term.toLowerCase()) || results.find(p => p.kind === 'hotel' && p.name?.trim().toLowerCase() === term.toLowerCase());
       const place = results.find(p => p.kind !== 'hotel' && p.lat != null);
       if (exact && (exact.kind !== 'hotel' || exact.hotelId)) { pick(exact); return; }
       if (place && (!results[0] || results[0].kind !== 'hotel')) { pick(place); return; }
@@ -98,6 +99,8 @@ export function SearchBox({ initial = '', compact = false } = {}) {
       }
     } catch (error) {
       console.error('Search lookup failed:', error);
+      setFocused(true);
+      return;
     } finally { setTimeout(() => setBusy(false), 600); }
     // No place found: treat it as a hotel / brand name and search the whole world (all suppliers).
     router.push(`/search?text=${encodeURIComponent(term)}&scope=world`);
