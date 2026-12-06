@@ -109,14 +109,19 @@ async function authGet(path, token) {
   return data.data || data;
 }
 
+// India-only site: drop anything the back end marks as abroad (items with no country are kept).
+const inIndia = r => (Array.isArray(r) ? r.filter(x => !x.country || x.country === 'India' || x.countryCode === 'IN') : r);
+// Search results (a hotel-name search covers every supplier): keep stays inside India's map area.
+const inIndiaBox = x => x.lat == null || x.lng == null || (x.lat >= 6 && x.lat <= 37.5 && x.lng >= 68 && x.lng <= 97.5);
+const indiaStays = r => (r && Array.isArray(r.items) ? { ...r, items: r.items.filter(x => (!x.country || x.country === 'India') && inIndiaBox(x)) } : r);
 export const api = {
   where: () => get('/where'),
-  places: q => get('/places', { q }),
+  places: q => get('/places', { q }).then(inIndia),           // India-only site: no places abroad in the search suggestions
   nearby: (extra = {}) => get('/nearby', extra),
   stayTypes: () => get('/stay-types'),                     // icons under the search box: only types that have stays near the guest
-  search: (extra = {}) => get('/search', extra),
+  search: (extra = {}) => get('/search', extra).then(indiaStays),
   popularCity: () => get('/popular-city'),
-  getaways: () => get('/getaways'),
+  getaways: () => get('/getaways').then(inIndia),
   // India-only site: the back end also sends destinations abroad (Paris, New York ...), keep only Indian ones.
   destinations: () => get('/destinations').then(r => (Array.isArray(r) ? r.filter(d => d.country === 'India' || d.countryCode === 'IN') : r)),
   near: (need, extra = {}) => get(`/near/${need}`, extra),

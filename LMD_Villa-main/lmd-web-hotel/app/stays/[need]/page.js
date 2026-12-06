@@ -21,7 +21,7 @@ export function generateMetadata({ params }) {
   if (!s) return {};
   const [label, , why] = s, yr = new Date().getFullYear();
   return {
-    title: { absolute: `${label} in India and Worldwide – Book Online (${yr}) | Last Minutes Deal` },
+    title: { absolute: `${label} in India – Book Online (${yr}) | Last Minutes Deal` },
     description: `Compare and book ${label.toLowerCase()} with ${why}. Live last minute prices, guest ratings, free cancellation on many stays and instant confirmation.`,
     alternates: { canonical: `/stays/${params.need}` }
   };
@@ -34,17 +34,17 @@ export default async function Page({ params }) {
   const lower = label.toLowerCase();
   const all = await serverGet('/seo/cities', {}, revalidate);
   const cities = Array.isArray(all) ? all : [];
-  const india = cities.filter(c => c.country === 'India'), world = cities.filter(c => c.country !== 'India');
+  const india = cities.filter(c => c.country === 'India'); // India-only site: cities abroad are never shown
   const others = STAY_SLUGS.filter(n => n !== params.need);
   const faqs = [
-    [`Where can I book ${lower}?`, cities.length ? `${cities.length} cities are covered, in India and worldwide. Pick a city to see every stay, nearest first.` : 'Cities in India and worldwide are covered. Pick a city to see every stay, nearest first.'],
+    [`Where can I book ${lower}?`, india.length ? `${india.length} cities across India are covered. Pick a city to see every stay, nearest first.` : 'Cities across India are covered. Pick a city to see every stay, nearest first.'],
     [`Are prices for ${lower} live?`, `Yes. Prices and availability are live for your dates, so they change through the day. Search with your dates to see the final price in your currency.`],
     ['Can I pay at the property?', 'Many partner stays offer Pay at hotel or Free cancellation. Look for the tag on each stay.']
   ];
   const ld = {
     '@context': 'https://schema.org', '@graph': [
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: CONFIG.SITE_URL + '/' }, { '@type': 'ListItem', position: 2, name: label, item: `${CONFIG.SITE_URL}/stays/${params.need}` }] },
-      cities.length ? { '@type': 'ItemList', name: `${label} by city`, numberOfItems: cities.length, itemListElement: cities.slice(0, 50).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: `${label} in ${c.name}`, url: CONFIG.SITE_URL + `/hotels/${citySlug(c)}` })) } : null,
+      india.length ? { '@type': 'ItemList', name: `${label} by city`, numberOfItems: india.length, itemListElement: india.slice(0, 50).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: `${label} in ${c.name}`, url: CONFIG.SITE_URL + `/hotels/${citySlug(c)}` })) } : null,
       { '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
     ].filter(Boolean)
   };
@@ -59,7 +59,7 @@ export default async function Page({ params }) {
         </nav>
         <h1 style={{ margin: '14px 0 10px', textAlign: 'left' }}>{label} <span className="serif">booked online</span></h1>
         <p style={{ margin: 0, fontSize: 15, lineHeight: '22px', color: '#000', maxWidth: 760 }}>
-          Compare and book {lower} with {why}{cities.length ? `, in ${cities.length} cities in India and worldwide` : ''}. Live prices, guest ratings and instant confirmation, with pay at hotel on many stays.
+          Compare and book {lower} with {why}{india.length ? `, in ${india.length} cities across India` : ' across India'}. Live prices, guest ratings and instant confirmation, with pay at hotel on many stays.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
           {[['bed', 'Rooms tonight'], ['shield', 'Check-in guaranteed'], ['chat', 'Support 24x7']].map(([k, t]) => <span key={t} className="chip" style={{ background: 'rgba(255,255,255,.85)', borderColor: '#E7E7E7' }}><Icon name={k} size={14} color="#000" />{t}</span>)}
@@ -74,16 +74,9 @@ export default async function Page({ params }) {
         <h2 className="h2" style={{ marginBottom: 8 }}>{label} in India</h2>
         <p className="meta" style={{ margin: '0 0 10px' }}>Pick a city to see every stay, nearest first, with live prices for your dates.</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {(india.length ? india : cities).map(c => <Link key={citySlug(c)} className="chip" href={`/hotels/${citySlug(c)}`} style={chip}><Icon name="pin" size={14} color="#000" />{label} in {c.name}</Link>)}
+          {india.map(c => <Link key={citySlug(c)} className="chip" href={`/hotels/${citySlug(c)}`} style={chip}><Icon name="pin" size={14} color="#000" />{label} in {c.name}</Link>)}
         </div>
       </section>
-
-      {world.length > 0 && <section className="sec" style={{ padding: '32px 16px 0' }}>
-        <h2 className="h2" style={{ marginBottom: 10 }}>{label} worldwide</h2>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {world.map(c => <Link key={citySlug(c)} className="chip" href={`/hotels/${citySlug(c)}`} style={chip}><Icon name="globe" size={14} color="#000" />{label} in {c.name}</Link>)}
-        </div>
-      </section>}
 
       <section className="sec" style={{ padding: '32px 16px 0' }}>
         <h2 className="h2" style={{ marginBottom: 12 }}>Other ways to stay</h2>

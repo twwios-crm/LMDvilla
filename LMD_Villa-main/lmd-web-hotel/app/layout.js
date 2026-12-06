@@ -7,7 +7,7 @@ import { CONFIG } from '@/lib/config';
 export const metadata = {
   metadataBase: new URL(CONFIG.SITE_URL),
   title: { default: 'True Last Minute Stay Deals Near You | Last Minutes Deal', template: '%s | Last Minutes Deal' },
-  description: 'Live last minute hotel, villa, resort, homestay and BnB deals near you, worldwide. True last minute prices, check-in guaranteed, support 24x7.',
+  description: 'Live last minute hotel, villa, resort, homestay and BnB deals near you, across India. True last minute prices, check-in guaranteed, support 24x7.',
   openGraph: { type: 'website', siteName: 'Last Minutes Deal' },
   icons: {
     icon: [

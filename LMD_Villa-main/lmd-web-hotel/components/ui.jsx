@@ -138,7 +138,7 @@ export function DestinationRow({ c, seed = 0 }) {
       <div className="ph destrow-ph" style={{ ...tint(c.photo, seed), width: 76, height: 76, borderRadius: 10 }} />
       <div className="destrow-body">
         <span className="destrow-name">{c.name}</span>
-        <span className="destrow-meta"><Icon name="plane" size={13} color="#8A8F98" sw={1.7} />{c.distanceKm != null ? `${km(c.distanceKm)} away` : c.country || 'Worldwide'}</span>
+        <span className="destrow-meta"><Icon name="plane" size={13} color="#8A8F98" sw={1.7} />{c.distanceKm != null ? `${km(c.distanceKm)} away` : c.country || 'India'}</span>
         {c.minPrice ? <span className="destrow-price">from {money(c.minPrice, c.currency || s.currency, s.lang)}</span> : null}
       </div>
       <span className="destrow-go"><Icon name="chev" size={18} sw={2} /></span>
