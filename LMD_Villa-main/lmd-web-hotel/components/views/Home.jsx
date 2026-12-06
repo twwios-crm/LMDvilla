@@ -10,7 +10,7 @@ import { useLocation } from '@/components/useLocation';
 import { placePoint } from '@/lib/cities';
 import { RailCard, CityCard, DestinationRow, Skeletons, Tabs, Rail, useInfinite, useIsDesktop } from '@/components/ui';
 import Ending from '@/components/Ending';
-import DiscoveryRows from '@/components/DiscoveryRows';
+import SocialDiscovery from './SocialDiscovery';
 import StayTypes from '@/components/StayTypes';
 import { STAYS, STAY_SLUGS } from '@/lib/stays';
 
@@ -373,8 +373,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Six travel sections (Travel Together, Trip Ideas, Make a Memory, Chase the Moment, Escape the Everyday, Let's Go!) */}
-      <DiscoveryRows city={city} />
+      {/* Social Travel (handover: LMD_Social_Travel): Travel Together, Make a Memory, Let's Go! -> form -> live stays -> trip + private chat */}
+      <SocialDiscovery />
 
       <section className="sec impactsec" style={{ padding: desk ? '80px 0 0' : '40px var(--gut) 0' }}>
         <Link href="/mission" className="impactcard">

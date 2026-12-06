@@ -223,3 +223,6 @@ reset: (userId, password) => authSend('POST', '/auth/customer/reset-password', {
   partnerLead: lead => send('POST', '/partners/leads', lead),
   contact: msg => send('POST', '/contact', msg)
 };
+
+// Social Travel (trips, private chat, votes): /api/social/* on the back end, with the signed-in customer.
+export const social = (path,body) => fetchJson(`${CONFIG.API_BASE}/social${path}`, {credentials:"include",cache:"no-store",headers:{...auth(),"content-type":"application/json"},...(body===undefined?{}:{method:"POST",body:JSON.stringify(body)})});
