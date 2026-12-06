@@ -6,7 +6,8 @@ import Hotel from '@/components/views/Hotel';
 import { CONFIG } from '@/lib/config';
 
 // Hotel, resort or villa: used in the title and description so each page matches what it is.
-const kindOf = h => { const t = `${cleanText(h.type)} ${h.kind || ''}`.toLowerCase(); return t.includes('resort') ? 'Resort' : t.includes('villa') ? 'Villa' : t.includes('homestay') || t.includes('bnb') || t.includes('bed and breakfast') ? 'Homestay' : 'Hotel'; };
+// The name is checked too: the details API often sends type "Hotel" for villas.
+const kindOf = h => { const t = `${cleanText(h.type)} ${h.kind || ''} ${h.name || ''}`.toLowerCase(); return t.includes('resort') ? 'Resort' : t.includes('villa') ? 'Villa' : t.includes('homestay') || t.includes('bnb') || t.includes('bed and breakfast') ? 'Homestay' : 'Hotel'; };
 
 export async function generateMetadata({ params }) {
   const h = await serverGet(`/hotels/${params.id}`);
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }) {
   const kind = kindOf(h), city = titlePlace(h.city);
   const reviews = Number(h.reviewCount) || 0;
   const title = `${h.name}, ${where} | Last Minute ${kind} Deals`;
-  const description = `${h.name} is a ${h.stars ? h.stars + ' star ' : ''}${(cleanText(h.type) || kind).toLowerCase()} in ${where}${h.rating && reviews ? `, rated ${h.rating}/10 by ${reviews} guests` : ''}. See live last minute ${kind.toLowerCase()} deals${city ? ` in ${city}` : ''}, room photos, amenities and location, with instant confirmation.`;
+  const description = `${h.name} is a ${h.stars ? h.stars + ' star ' : ''}${(kind !== 'Hotel' ? kind : cleanText(h.type) || kind).toLowerCase()} in ${where}${h.rating && reviews ? `, rated ${h.rating}/10 by ${reviews} guests` : ''}. See live last minute ${kind.toLowerCase()} deals${city ? ` in ${city}` : ''}, room photos, amenities and location, with instant confirmation.`;
   return { title: { absolute: title }, description, alternates: { canonical: `/hotel/${params.id}` }, openGraph: { title, description, images: h.photos?.filter(Boolean).slice(0, 1) } };
 }
 export default async function Page({ params }) {
