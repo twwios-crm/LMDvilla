@@ -28,16 +28,19 @@ const store = { get(k) { try { const v = JSON.parse(sessionStorage.getItem('c:' 
   set(k, d, ttl) { try { sessionStorage.setItem('c:' + k, JSON.stringify({ e: Date.now() + ttl, d })); } catch { /* storage full or blocked */ } } };
 async function fetchJson(url, opt = {}, ms = 65000) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  // A caller's own signal (a newer search replaced this one) cancels the request too.
+  const outer = opt.signal; if (outer) { if (outer.aborted) ctl.abort(); else outer.addEventListener('abort', () => ctl.abort(), { once: true }); }
   try {
     const r = await fetch(url, { ...opt, signal: ctl.signal });
     if (!r.ok) { const e = await r.json().catch(() => ({})); throw Object.assign(new Error(e.error || e.message || `Something went wrong (${r.status})`), { status: r.status }); }
     return await r.json();
   } catch (e) {
+    if (e.name === 'AbortError' && outer?.aborted) throw Object.assign(new Error('Cancelled'), { cancelled: true });
     if (e.name === 'AbortError') throw Object.assign(new Error('This is taking longer than usual. Please try again.'), { status: 504 });
     throw e;
   } finally { clearTimeout(t); }
 }
-async function get(path, extra) {
+async function get(path, extra, signal) {
   if (CONFIG.DEMO) return demo(path, extra || {}, STATE || {});
   const url = `${CONFIG.API_BASE}${path}?${base(extra)}`;
   const ttl = ttlOf(path);
@@ -46,6 +49,7 @@ async function get(path, extra) {
     if (hit && hit.e > Date.now()) return hit.d;
     const ss = store.get(url); if (ss) { mem.set(url, { e: Date.now() + ttl, d: ss }); return ss; }
   }
+  if (signal) return fetchJson(url, { headers: auth(), signal }).then(d => { if (ttl && (!Array.isArray(d) || d.length)) { mem.set(url, { e: Date.now() + ttl, d }); store.set(url, d, ttl); } return d; }); // cancellable: not shared with other callers
   if (inflight.has(url)) return inflight.get(url);
   const p = fetchJson(url, { headers: auth() }).then(d => { if (ttl && !d?.supplierErrors?.length && (!Array.isArray(d?.items) || d.items.length)) { mem.set(url, { e: Date.now() + ttl, d }); store.set(url, d, ttl); } return d; }).finally(() => inflight.delete(url));
   inflight.set(url, p);
@@ -116,7 +120,7 @@ const inIndiaBox = x => x.lat == null || x.lng == null || (x.lat >= 6 && x.lat <
 const indiaStays = r => (r && Array.isArray(r.items) ? { ...r, items: r.items.filter(x => (!x.country || x.country === 'India') && inIndiaBox(x)) } : r);
 export const api = {
   where: () => get('/where'),
-  places: q => get('/places', { q }).then(inIndia),           // India-only site: no places abroad in the search suggestions
+  places: (q, signal) => get('/places', { q }, signal).then(inIndia),           // India-only site: no places abroad in the search suggestions
   nearby: (extra = {}) => get('/nearby', extra),
   stayTypes: () => get('/stay-types'),                     // icons under the search box: only types that have stays near the guest
   search: (extra = {}) => get('/search', extra).then(indiaStays),

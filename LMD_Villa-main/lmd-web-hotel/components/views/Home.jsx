@@ -47,11 +47,16 @@ export function SearchBox({ initial = '', compact = false } = {}) {
   useEffect(() => { setQ(initial); }, [initial]);
   const [focused, setFocused] = useState(false);
   const t = useRef();
+  // Search failed or timed out: say so and offer a retry (never a silent jump to another search).
+  const [err, setErr] = useState(''), [suggRetry, setSuggRetry] = useState(0);
   useEffect(() => {
     clearTimeout(t.current);
     if (q.trim().length < 2) { setSugg(null); return; }
-    let active = true; t.current = setTimeout(() => api.places(q.trim()).then(x => active && setSugg(x)).catch(() => active && setSugg([])), 250); return () => { active = false; clearTimeout(t.current); };
-  }, [q]);
+    // Debounced; a newer keystroke cancels the older request, so stale suggestions never show.
+    const ctl = new AbortController();
+    t.current = setTimeout(() => api.places(q.trim(), ctl.signal).then(x => setSugg(Array.isArray(x) ? x : [])).catch(e => { if (!e?.cancelled) setSugg('error'); }), 250);
+    return () => { ctl.abort(); clearTimeout(t.current); };
+  }, [q, suggRetry]);
 
   const pick = p => {
     // A hotel suggestion opens that hotel.
@@ -74,17 +79,17 @@ export function SearchBox({ initial = '', compact = false } = {}) {
     const term = q.trim();
     if (busy) return;
     if (!term) { router.push('/search'); return; }
-    setBusy(true); setFocused(false);
+    setBusy(true); setFocused(false); setErr('');
     try {
       const results = await within(api.places(term), 8500);
-      if (!results) { setFocused(true); return; }
+      if (!results) { setErr('Search is taking longer than usual.'); setFocused(true); return; }
       // Exact match first, otherwise the closest place (never search around the guest for a typed city).
       // A place opens its stays; an exact hotel name opens that hotel; a brand/name ("Taj") lists all matching hotels.
       const exact = results.find(p => p.kind !== 'hotel' && p.name?.trim().toLowerCase() === term.toLowerCase()) || results.find(p => p.kind === 'hotel' && p.name?.trim().toLowerCase() === term.toLowerCase());
       const place = results.find(p => p.kind !== 'hotel' && p.lat != null);
       if (exact && (exact.kind !== 'hotel' || exact.hotelId)) { pick(exact); return; }
       if (place && (!results[0] || results[0].kind !== 'hotel')) { pick(place); return; }
-      if (results.length && results[0].kind === 'hotel') { router.push(`/search?text=${encodeURIComponent(term)}&scope=world`); return; }
+      if (results.length && results[0].kind === 'hotel') { router.push(`/search?text=${encodeURIComponent(term)}&scope=india`); return; }
       // "Taj mumbai": find the place inside the words, search there, and match the rest by name
       const words = term.split(/\s+/).filter(Boolean);
       for (let n = Math.min(2, words.length - 1); n >= 1; n--) {
@@ -99,11 +104,12 @@ export function SearchBox({ initial = '', compact = false } = {}) {
       }
     } catch (error) {
       console.error('Search lookup failed:', error);
+      setErr('Search could not load.');
       setFocused(true);
       return;
     } finally { setTimeout(() => setBusy(false), 600); }
-    // No place found: treat it as a hotel / brand name and search the whole world (all suppliers).
-    router.push(`/search?text=${encodeURIComponent(term)}&scope=world`);
+    // No place found: treat it as a hotel / brand name across India (all suppliers, India-only results).
+    router.push(`/search?text=${encodeURIComponent(term)}&scope=india`);
   };
 
   return (
@@ -117,7 +123,7 @@ export function SearchBox({ initial = '', compact = false } = {}) {
           autoComplete="off"
           placeholder="City, area or hotel"
           value={q}
-          onChange={e => setQ(e.target.value)}
+          onChange={e => { setQ(e.target.value); setErr(''); }}
           onFocus={() => { setFocused(true); setPop(null); }}
           onBlur={() => setTimeout(() => setFocused(false), 120)}
           onKeyDown={e => {
@@ -140,7 +146,9 @@ export function SearchBox({ initial = '', compact = false } = {}) {
           ))}
         </div>
       )}
-      {sugg && focused && !pop && q.trim().length >= 2 && <div className="suggest" role="listbox">{sugg.length ? sugg.slice(0, 6).map(p => <button key={p.placeId || p.name} type="button" onMouseDown={e => e.preventDefault()} onClick={() => pick(p)}><Icon name={SUGG_ICON[p.kind] || 'pin'} size={17} color="#41454E" /><span><b>{p.name}</b><span className="meta" style={{ display: 'block' }}>{p.subtitle || p.country}</span></span></button>) : <div className="meta" style={{ padding: '14px 16px' }}>No places found</div>}</div>}
+      {err && focused && !pop && <div className="suggest" role="alert"><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '12px 16px' }}><span className="meta">{err} Please try again.</span><button type="button" className="btn sm" onMouseDown={e => e.preventDefault()} onClick={submitSearch}>Try again</button></div></div>}
+      {sugg === 'error' && focused && !pop && !err && q.trim().length >= 2 && <div className="suggest" role="alert"><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '12px 16px' }}><span className="meta">Suggestions could not load.</span><button type="button" className="btn sm ghost" onMouseDown={e => e.preventDefault()} onClick={() => setSuggRetry(v => v + 1)}>Retry</button></div></div>}
+      {Array.isArray(sugg) && focused && !pop && !err && q.trim().length >= 2 && <div className="suggest" role="listbox">{sugg.length ? sugg.slice(0, 6).map(p => <button key={p.placeId || p.name} type="button" onMouseDown={e => e.preventDefault()} onClick={() => pick(p)}><Icon name={SUGG_ICON[p.kind] || 'pin'} size={17} color="#41454E" /><span><b>{p.name}</b><span className="meta" style={{ display: 'block' }}>{p.subtitle || p.country}</span></span></button>) : <div className="meta" style={{ padding: '14px 16px' }}>No places found</div>}</div>}
       <div className="grid2">
         <button type="button" className="sbcell" aria-expanded={pop === 'dates'} onClick={() => setPop(pop === 'dates' ? null : 'dates')}>
           <Icon name="cal" size={17} color="#41454E" />

@@ -38,7 +38,9 @@ export default function Search() {
   const { s, guestsLabel } = useStore();
   const urlLat = qp.get('lat'), urlLng = qp.get('lng'), urlPlace = qp.get('place');
   const text = qp.get('text') || '';
-  const scope = qp.get('scope') || ''; // 'world' = hotel/brand name everywhere (Taj, Marriott …)
+  // 'india' (old links: 'world') = hotel/brand name across all suppliers (Taj, Marriott …). The back end still calls this
+  // scope 'world'; results are kept to India in api.search, so nothing abroad is shown.
+  const scope = ['india', 'world'].includes(qp.get('scope')) ? 'world' : '';
   const [placeSet, setPlaceSet] = useState(false);
   const [resolvedPoint, setResolvedPoint] = useState(null);
   const [placeError, setPlaceError] = useState('');
