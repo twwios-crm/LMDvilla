@@ -25,7 +25,7 @@ export default function Near({ need }) {
   const list = useInfinite(off => (!ready ? Promise.resolve({ items: [], next: 0 })
     : need ? api.near(need, { offset: off, radiusKm: radius, filters: key }) : api.nearby({ offset: off, radiusKm: radius, filters: key })),
     [ready, need, radius, key, s.currency, s.point?.lat, s.point?.lng, s.dates.checkin, s.dates.checkout, JSON.stringify(s.rooms)]);
-  const title = list.meta.title || (need ? 'Hotels near me' : 'Hotels near me tonight');
+  const title = list.meta.title || (need ? 'Hotels near me' : 'Last minute hotels tonight near me');
   const centre = list.meta.place?.lat ? list.meta.place : s.point;
   const toggle = k => setFilters(f => { const n = new Set(f); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
@@ -47,7 +47,7 @@ export default function Near({ need }) {
           {[['free', 'Free cancellation'], ['couple', 'Couple friendly'], ['pah', 'Pay at hotel']].map(([k, l]) => <Chip key={k} on={filters.has(k)} onClick={() => toggle(k)}>{l}</Chip>)}
         </div>
       </section>
-      <section style={{ marginTop: 20 }}><h2 className="h2" style={{ padding: '0 16px', marginBottom: 10 }}>{need ? title : 'Closest last minute deals'}</h2>
+      <section style={{ marginTop: 20 }}><h2 className="h2" style={{ padding: '0 16px', marginBottom: 10 }}>{need ? title : 'Available hotels near me for tonight'}</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 16px' }}>
           {list.items.map(h => <RowCard key={h.hotelId} h={h} />)}
           {list.busy && <div className="skeleton" style={{ height: 124, borderRadius: 16 }} />}
@@ -60,7 +60,7 @@ export default function Near({ need }) {
       <section style={{ marginTop: 24 }}><h2 className="h2" style={{ padding: '0 16px', marginBottom: 10 }}>Near places around you</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '0 16px' }}>{PLACES.map(([k, t, i]) => <Link key={k} href={`/near/${k}`} className="chip"><Icon name={i} size={16} color="#000" />Hotels near {t}</Link>)}</div></section>
       <section style={{ margin: '24px 16px 0' }}><h2 className="h2" style={{ marginBottom: 6 }}>Hotels near me: FAQs</h2>
-        {[['How do I find a hotel near me for tonight?', 'Allow location and we show live stays around you, closest first, within 20 km.'], ['Can I check in right now?', 'Most stays accept same-day check-in. The check-in time is on every hotel page.'], ['Which cities are covered?', 'Cities across India. Last Minutes Deal shows last minute stays near you, wherever you are in India.']].map(([q, a]) => <details key={q} style={{ borderTop: '1px solid #ECECEC', padding: '12px 0' }}><summary style={{ fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>{q}</summary><p className="meta" style={{ fontSize: 13, lineHeight: '19px', margin: '6px 0 0' }}>{a}</p></details>)}</section>
+        {[['How do I find a hotel near me for tonight?', 'Allow location and we show live stays around you, closest first, within 20 km.'], ['How do I check hotel availability tonight near me?', 'Every stay on this page is a live deal from the hotel’s current availability for your dates. Prices update through the day.'], ['Can I check in right now?', 'Most stays accept same-day check-in. The check-in time is on every hotel page.'], ['Which cities are covered?', 'Cities across India. Last Minutes Deal shows last minute stays near you, wherever you are in India.']].map(([q, a]) => <details key={q} style={{ borderTop: '1px solid #ECECEC', padding: '12px 0' }}><summary style={{ fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>{q}</summary><p className="meta" style={{ fontSize: 13, lineHeight: '19px', margin: '6px 0 0' }}>{a}</p></details>)}</section>
       <Ending />
       <Tabs />
     </>

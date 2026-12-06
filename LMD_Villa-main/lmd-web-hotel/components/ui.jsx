@@ -57,7 +57,7 @@ export function RailCard({ h }) {
   const { s } = useStore();
   return (
     <Link className="hcard" href={`/hotel/${h.hotelId}`}>
-      <div className="hcard-media"><Photo url={h.photo} h={168} radius={0} seed={h.hotelId?.length || 0} alt={`${h.name}, ${h.city || ''}`} /><CardTags corner /><FavButton id={h.hotelId} /></div>
+      <div className="hcard-media"><Photo url={h.photo} h={168} radius={0} seed={h.hotelId?.length || 0} alt={`${h.name}${h.city ? `, ${h.city}` : ''}`} /><CardTags corner /><FavButton id={h.hotelId} /></div>
       <div className="hcard-body">
         <div className="hcard-top"><span className="hcard-name">{h.name}</span><Rating h={h} /></div>
         <div className="hcard-line"><span className="hcard-sub">{stayLine(h) || h.type}</span><ImpactTag /></div>
@@ -71,7 +71,7 @@ export function GridCard({ h }) {
   const { s } = useStore();
   return (
     <Link className="gcard" href={`/hotel/${h.hotelId}`}>
-      <div className="gcard-media"><Photo url={h.photo} h={150} radius={0} seed={h.hotelId?.length || 0} alt={h.name} /><CardTags corner sm /><FavButton id={h.hotelId} small /></div>
+      <div className="gcard-media"><Photo url={h.photo} h={150} radius={0} seed={h.hotelId?.length || 0} alt={`${h.name}${h.city ? `, ${h.city}` : ''}`} /><CardTags corner sm /><FavButton id={h.hotelId} small /></div>
       <div className="gcard-body">
         <div className="hcard-top"><div style={{ fontSize: 14, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.name}</div><Rating h={h} /></div>
         <div className="hcard-line"><span className="hcard-sub">{stayLine(h) || h.type}</span><ImpactTag /></div>
@@ -84,7 +84,7 @@ export function ListCard({ h }) {
   const { s } = useStore();
   return (
     <Link className="card" href={`/hotel/${h.hotelId}`} style={{ display: 'block', overflow: 'hidden' }}>
-      <div style={{ position: 'relative' }}><Photo url={h.photo} h={200} radius={0} seed={h.hotelId?.length || 0} alt={h.name} /><CardTags corner /><FavButton id={h.hotelId} /></div>
+      <div style={{ position: 'relative' }}><Photo url={h.photo} h={200} radius={0} seed={h.hotelId?.length || 0} alt={`${h.name}${h.city ? `, ${h.city}` : ''}`} /><CardTags corner /><FavButton id={h.hotelId} /></div>
       <div style={{ padding: '12px 14px 14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><div style={{ minWidth: 0 }}><div style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em' }}>{h.name}</div>
           <div className="meta" style={{ marginTop: 2 }}>{[h.type, stayLine(h)].filter(Boolean).join(' · ')}</div></div><Rating h={h} /></div>
@@ -98,7 +98,7 @@ export function RowCard({ h }) {
   const { s } = useStore();
   return (
     <Link href={`/hotel/${h.hotelId}`} className="lcard">
-      <div style={{ position: 'relative', flex: '0 0 108px', borderRadius: 10, overflow: 'hidden' }}><Photo url={h.photo} h={100} radius={0} seed={h.hotelId?.length || 0} alt={h.name} /><CardTags corner md maxWidth="100%" /></div>
+      <div style={{ position: 'relative', flex: '0 0 108px', borderRadius: 10, overflow: 'hidden' }}><Photo url={h.photo} h={100} radius={0} seed={h.hotelId?.length || 0} alt={`${h.name}${h.city ? `, ${h.city}` : ''}`} /><CardTags corner md maxWidth="100%" /></div>
       <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>
         <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em' }}>{h.name}</span>
         {h.distanceKm != null && <span style={{ fontSize: 12.5, fontWeight: 600, color: '#41454E', marginTop: 1 }}>{km(h.distanceKm)} away</span>}

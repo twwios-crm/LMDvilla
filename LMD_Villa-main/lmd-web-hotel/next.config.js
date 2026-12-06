@@ -14,11 +14,15 @@ module.exports = {
   reactStrictMode: true,
   images: { remotePatterns: [{ protocol: 'https', hostname: '**' }] },
   async rewrites() {
-  if (!process.env.BACKEND_URL) return [];
+  // Google looks for /sitemap.xml first; the real sitemap files are /sitemap/0.xml, /sitemap/1.xml ...
+  const sitemap = { source: '/sitemap.xml', destination: '/sitemap/0.xml' };
+  if (!process.env.BACKEND_URL) return [sitemap];
 
   const backend = process.env.BACKEND_URL.replace(/\/$/, '');
 
   return [
+    sitemap,
+
     // New travel discovery and universal search routes live at the back end root (/api/discovery, /api/universal),
     // not under /lmd/api/v1/app. They must stay ABOVE the general /api rule: the first matching rewrite wins.
     { source: '/api/discovery/:path*', destination: `${backend}/api/discovery/:path*` },

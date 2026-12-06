@@ -98,8 +98,8 @@ export default function Ending() {
           </a>)}
         </div>}
         <div className="fcols" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: '26px 20px', marginTop: 30 }}>
-          <Col t="Popular searches" items={[['Hotels near me tonight', '/near'], ['Couple friendly hotels', '/near/couple-friendly'], ['Hotels near railway station', '/near/station'], ['Hotels near airport', '/near/airport'], ['Pet friendly hotels', '/near/pet-friendly']]} />
-          <Col t="Explore" items={[['Hotels in Pune tonight', '/hotels/pune/tonight'], ['Couple friendly hotels in Mumbai', '/hotels/mumbai/couple-friendly'], ['Popular destinations', '/destinations'], ['Weekend getaways', '/getaways'], ['Best price near me', '/near/best-price'], ['5-star near me', '/near/5-star']]} />
+          <Col t="Popular searches" items={[['Last minute hotel deals tonight near me', '/near'], ['Couple friendly hotels', '/near/couple-friendly'], ['Hotels near railway station', '/near/station'], ['Hotels near airport', '/near/airport'], ['Pet friendly hotels', '/near/pet-friendly']]} />
+          <Col t="Explore" items={[['Best hotels in Mumbai', '/hotels/mumbai'], ['Resorts near Mumbai', '/hotels/mumbai/resorts'], ['Places to stay in Pune', '/hotels/pune'], ['Resorts near Pune', '/hotels/pune/resorts'], ['Best hotel deals near me tonight', '/near/best-price'], ['Weekend getaways', '/getaways'], ['Popular destinations', '/destinations']]} />
           <div className="d-only"><Col t="Top cities in India" items={['Mumbai', 'Pune', 'Goa', 'Bengaluru', 'Delhi', 'Jaipur', 'Lonavala'].map(c => [`Hotels in ${c}`, `/hotels/${c.toLowerCase()}`])} /></div>
           <Col t="Travel together" items={[['Join travel', '/community'], ['Find a travel buddy', '/community?kind=buddy'], ['Riders and bikers', '/community?kind=riders'], ['Create a trip', '/newtrip'], ['Moments', '/moments'], ['Weekend ideas', '/idea/short']]} />
           <Col t="Company" items={[['About us', '/about'], ['Our mission', '/mission'], ['Partner with us', '/partner'], ['Help center', '/help'], ['Contact', '/contact']]} />

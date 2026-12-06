@@ -36,6 +36,13 @@ export default function SeoPage({ d, copy }) {
 
       <SeoHotels initial={d.hotels} centre={centre} radiusKm={radiusKm} query={nq} searchHref={searchHref} total={st.total} />
 
+      {copy.kw && <section className="sec" style={{ padding: '32px 16px 0' }}>
+        {copy.kw.h2 && <h2 className="h2" style={{ marginBottom: 8 }}>{copy.kw.h2}</h2>}
+        {copy.kw.text && <p style={{ margin: '0 0 12px', fontSize: 15, lineHeight: '23px', color: '#000', maxWidth: 860 }}>{copy.kw.text}</p>}
+        {copy.kw.links.length > 0 && <><h3 style={{ fontSize: 15, fontWeight: 800, margin: '0 0 8px' }}>Popular searches in {c.name}</h3>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{copy.kw.links.map(([t, u]) => <Link key={u} className="chip" href={u}><Icon name="search" size={14} color="#000" />{t}</Link>)}</div></>}
+      </section>}
+
       <section className="sec" style={{ padding: '32px 16px 0' }}>
         <h2 className="h2" style={{ marginBottom: 8 }}>About staying in {copy.where}</h2>
         {copy.intro.map((p, i) => <p key={i} style={{ margin: '0 0 10px', fontSize: 15, lineHeight: '23px', color: '#000', maxWidth: 860 }}>{p}</p>)}
@@ -57,7 +64,7 @@ export default function SeoPage({ d, copy }) {
           {NEEDS.filter(n => n !== d.need).map(n => <Link key={n} className="chip" href={cityUrl(c.name, n)}><Icon name={NEED_LABEL[n][1]} size={14} color="#000" />{NEED_LABEL[n][0]} in {c.name}</Link>)}
         </div></section>
 
-      {d.nearbyCities?.length > 0 && <section className="sec" style={{ padding: '32px 16px 0' }}><h2 className="h2" style={{ marginBottom: 12 }}>Last minute hotels in nearby cities</h2>
+      {d.nearbyCities?.length > 0 && <section className="sec" style={{ padding: '32px 16px 0' }}><h2 className="h2" style={{ marginBottom: 4 }}>Stays near {c.name}</h2><h3 className="meta" style={{ fontSize: 14, fontWeight: 600, margin: '0 0 12px' }}>Last minute hotels in nearby cities</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{d.nearbyCities.map(n => <Link key={n.slug} className="chip" href={`/hotels/${n.slug}`}>Hotels in {n.name} <span className="meta">· {n.distanceKm} km</span></Link>)}</div></section>}
 
       <section className="sec" style={{ padding: '32px 16px 0' }}><h2 className="h2" style={{ marginBottom: 6 }}>Questions about {copy.what} in {copy.where}</h2>

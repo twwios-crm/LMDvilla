@@ -22,6 +22,66 @@ const PLACE_KIND = { station: 'railway station', airport: 'airport', hospital: '
 
 const list3 = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
 
+// Approved SEO keywords (LMD SEO team, Dec 2026): one main keyword per page, used in the title, H1, description
+// and one visible paragraph. Key: city slug, or city slug/page slug. Other cities keep the normal templates.
+const MUMBAI_LINKS = [['Best hotels in Mumbai', '/hotels/mumbai'], ['Cheap hotels in Mumbai', '/hotels/mumbai/budget'], ['Resorts near Mumbai', '/hotels/mumbai/resorts'], ['Last minute 5 star hotel deals Mumbai', '/hotels/mumbai/5-star'], ['Last minute hotel deals Mumbai tonight', '/hotels/mumbai/tonight']];
+const PUNE_LINKS = [['Places to stay in Pune', '/hotels/pune'], ['Resorts near Pune', '/hotels/pune/resorts'], ['Last minute hotel deals Pune tonight', '/hotels/pune/tonight']];
+const at = from => (from ? ` from ${from} a night` : '');
+export const KEYWORD_PAGES = {
+  mumbai: {
+    title: 'Best Hotels in Mumbai | Last Minute Hotel Deals Mumbai', h1: ['Best', 'hotels', 'in Mumbai'],
+    description: (n, from) => `Mumbai hotel booking made simple: compare the best hotels in Mumbai and cheap hotels in Mumbai with live last minute hotel deals${at(from)}. Instant confirmation, check-in guaranteed.`,
+    h2: 'Mumbai hotel booking, from best to cheap hotels in Mumbai',
+    text: (n, from) => `${n} stays in Mumbai have rooms you can book now${at(from)}. Sort by guest rating to see the best hotels in Mumbai, or by price for cheap hotels in Mumbai. Looking for stays near Mumbai? See resorts near Mumbai and hotels in nearby cities below.`,
+    links: MUMBAI_LINKS
+  },
+  'mumbai/budget': {
+    title: 'Cheap Hotels in Mumbai | Last Minute Hotel Deals', h1: ['Cheap', 'hotels', 'in Mumbai'],
+    description: (n, from) => `Cheap hotels in Mumbai with rooms now${at(from)}. Live last minute hotel deals Mumbai, sorted by lowest price, with instant confirmation.`,
+    h2: 'Cheap hotels in Mumbai, sorted by price',
+    text: (n, from) => `${n} stays in Mumbai have rooms now${at(from)}. The cheapest are at the top, with live prices for your dates.`,
+    links: MUMBAI_LINKS
+  },
+  'mumbai/resorts': {
+    title: 'Resorts near Mumbai | Weekend Resorts near Mumbai', h1: ['Resorts', 'near', 'Mumbai'],
+    description: (n, from) => `Resorts near Mumbai with rooms now${at(from)}. Weekend resorts near Mumbai at live last minute prices, instant confirmation and check-in guaranteed.`,
+    h2: 'Weekend resorts near Mumbai',
+    text: (n, from) => `Planning a weekend away? ${n} resorts near Mumbai have rooms${at(from)}. For more stays near Mumbai, see hotels in the nearby cities below.`,
+    links: MUMBAI_LINKS
+  },
+  'mumbai/5-star': {
+    title: 'Last Minute 5 Star Hotel Deals Mumbai | Book Tonight', h1: ['Last minute 5 star', 'hotel deals', 'in Mumbai'],
+    description: (n, from) => `Last minute 5 star hotel deals in Mumbai${at(from)}. Live prices on Mumbai's best hotels, instant confirmation and check-in guaranteed.`,
+    h2: '5 star hotels in Mumbai at last minute prices',
+    text: () => 'Five star hotels release unsold rooms close to the date. These are live last minute prices for your dates, so they change through the day.',
+    links: MUMBAI_LINKS
+  },
+  'mumbai/tonight': {
+    title: 'Last Minute Hotel Deals Mumbai Tonight', h1: ['Last minute', 'hotel deals', 'in Mumbai tonight'],
+    description: (n, from) => `Last minute hotel deals in Mumbai for tonight${at(from)}. ${n} stays with rooms now, instant confirmation, check-in guaranteed.`,
+    links: MUMBAI_LINKS
+  },
+  pune: {
+    title: 'Places to Stay in Pune | Last Minute Hotel Deals Pune', h1: ['Places', 'to stay', 'in Pune'],
+    description: (n, from) => `Places to stay in Pune with rooms now${at(from)}. Hotels, resorts and homestays with live last minute hotel deals in Pune and stays near Pune.`,
+    h2: 'Places to stay in Pune and stays near Pune',
+    text: (n, from) => `${n} places to stay in Pune have rooms you can book now${at(from)}. For a weekend outside the city, see resorts near Pune and stays near Pune in the nearby cities below.`,
+    links: PUNE_LINKS
+  },
+  'pune/resorts': {
+    title: 'Resorts near Pune | Last Minute Resort Deals', h1: ['Resorts', 'near', 'Pune'],
+    description: (n, from) => `Resorts near Pune with rooms now${at(from)}. Live last minute prices, instant confirmation and check-in guaranteed.`,
+    h2: 'Weekend resorts near Pune',
+    text: (n, from) => `${n} resorts near Pune have rooms${at(from)}. For more stays near Pune, see hotels in the nearby cities below.`,
+    links: PUNE_LINKS
+  },
+  'pune/tonight': {
+    title: 'Last Minute Hotel Deals Pune Tonight', h1: ['Last minute', 'hotel deals', 'in Pune tonight'],
+    description: (n, from) => `Last minute hotel deals in Pune for tonight${at(from)}. ${n} stays with rooms now, instant confirmation, check-in guaranteed.`,
+    links: PUNE_LINKS
+  }
+};
+
 // Everything a page needs: title, description, h1 parts, intro paragraphs, FAQs, breadcrumbs, canonical.
 export function seoCopy(d) {
   const c = d.city, st = d.stats || {}, cur = st.currency || 'INR';
@@ -79,6 +139,12 @@ export function seoCopy(d) {
     station && d.kind !== 'place' && [`Are there hotels near ${station.name}?`, `Yes. See hotels near ${station.name}, sorted by distance from the station.`],
     [`Can I pay at the hotel?`, `Many stays offer Pay at hotel or Free cancellation. Look for the tags on each stay.`]
   ].filter(Boolean);
+  const key = slugify(c.name) + (d.kind === 'need' ? `/${d.need}` : d.kind === 'time' ? `/${d.time}` : '');
+  const kw = (!d.kind || d.kind === 'city' || d.kind === 'need' || d.kind === 'time') ? KEYWORD_PAGES[key] : null;
+  if (kw) {
+    return { title: kw.title, description: kw.description(n, from), h1: { pre: kw.h1[0], em: kw.h1[1], post: kw.h1[2] }, intro, faqs, crumbs, canonical, where, what, from,
+      kw: { h2: kw.h2, text: kw.text ? kw.text(n, from) : null, links: (kw.links || []).filter(([, u]) => u !== canonical) } };
+  }
   return { title, description, h1, intro, faqs, crumbs, canonical, where, what, from };
 }
 
